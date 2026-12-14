@@ -58,3 +58,20 @@ The scratch file must be inside `LEAN_PROJECT`. Exit code 0 means `Out.lean` com
 - No `native_decide`, axioms or meta-programming are used in any generated proof.
 
 MIT licensed.
+
+## lean/Bernstein.lean: Bernstein's inequality (Lean 4 + Mathlib, self-contained)
+
+`NS.bernstein`: for a real polynomial `p` with `natDegree p ≤ n` and `|p| ≤ M` on `[-1,1]`,
+`|p'(x)| · √(1 - x²) ≤ n · M` for every `x ∈ [-1,1]`. As far as we know, Mathlib does not have this yet.
+It has no `sorry` and uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+How the proof goes:
+1. Write `z^n · p(cos θ)` and `z^n · sin(n(θ-α))` as polynomials of degree ≤ 2n in `z = e^{iθ}`. So a mismatch has at most
+   2n zeros per period (`trig_eq_of_many_zeros`).
+2. The Bernstein–Szegő comparison (`bernstein_step`): if `T'(θ*) > n√(1-T(θ*)²)`, then `sin(n(θ-α)) - T` has 2n+2 sign
+   alternations in one period. This is abstract, so it works for any `T` with the zero-count property.
+3. Use evenness in θ to get the other sign, then let λ ↓ max|p|.
+
+It is step 1 of 2 toward Markov's inequality `|p'| ≤ n²·max|p|`. The second step is Schur's inequality, via interpolation at
+Chebyshev nodes. Markov's inequality is the tool behind the Nisan–Szegedy degree lower bound.
+Check it with `lake env lean lean/Bernstein.lean` in any Mathlib project.
