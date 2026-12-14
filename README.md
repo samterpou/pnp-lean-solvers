@@ -75,3 +75,12 @@ How the proof goes:
 It is step 1 of 2 toward Markov's inequality `|p'| ≤ n²·max|p|`. The second step is Schur's inequality, via interpolation at
 Chebyshev nodes. Markov's inequality is the tool behind the Nisan–Szegedy degree lower bound.
 Check it with `lake env lean lean/Bernstein.lean` in any Mathlib project.
+
+## lean/EhlichZeller.lean: Markov with constant 2, and a closed univariate Ehlich–Zeller bound
+
+- `NS.markov_weak`: if `deg P ≤ n` and `|P| ≤ M` on `[-1,1]`, then `|P'(x)| ≤ 2 n² M` on `[-1,1]`. Proof: rescale `[-1,1]` onto
+  `[-1,x]`, then apply Mathlib's `Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one` at the endpoint 1,
+  with `T_n'(1) = n²`.
+- `NS.ehlich_zeller`: suppose `deg q ≤ d`, the values `q(0..B)` lie in `[-ε, 1+ε]`, and `|q(1)-q(0)| ≥ 1-2ε`.
+  Then `(1-2ε)·B ≤ 4 d²`. This is the analytic core of Nisan–Szegedy `bs(f) ≤ C·deg(f)²`. Both statements have no `sorry`
+  and use only the standard axioms.
