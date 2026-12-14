@@ -102,6 +102,7 @@ This is one self-contained file. It includes `NS.bernstein`, Schur's inequality 
 - `(1-2ε)·B ≤ 2 d²` for any `B` disjoint sensitive blocks of `f` and any real polynomial `P` of total degree `≤ d` that
   ε-approximates `f` on `{0,1}^n`. At `ε = 0` this gives `bs(f) ≤ 2 deg(f)²`, and at `ε = 1/3` it gives `bs(f) ≤ 6 deg̃(f)²`.
 - `(1-2ε)·n ≤ 2 d²` for OR_n.
+- `NS.sens_le_two_deg_sq`: the number of sensitive coordinates at any input is `≤ 2 deg²` (exact representation).
 
 The statement is exactly that of hub row 3d081dee573d. The chain is Bernstein, then Schur, then Markov (exact), then
 Ehlich–Zeller, then block symmetrization.

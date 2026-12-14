@@ -1213,6 +1213,34 @@ theorem nisan_szegedy :
   · intro i j hij; exact Finset.disjoint_singleton.mpr hij
   · intro j; simp only [Finset.mem_singleton]; simp
 
+/-- **Sensitivity ≤ 2·degree²** (Nisan–Szegedy), inline on `Fin n → Bool`: the number of sensitive coordinates of `f`
+at any input is at most `2 d²` when a real polynomial of total degree `≤ d` represents `f` exactly on the cube. -/
+theorem sens_le_two_deg_sq (n d : ℕ) (f : (Fin n → Bool) → Bool) (P : MvPolynomial (Fin n) ℝ)
+    (hP : P.totalDegree ≤ d)
+    (hrep : ∀ x : Fin n → Bool, MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if f x then 1 else 0)
+    (x₀ : Fin n → Bool) :
+    ((Finset.univ.filter fun i => f (Function.update x₀ i (!(x₀ i))) ≠ f x₀).card : ℝ) ≤ 2 * (d : ℝ) ^ 2 := by
+  classical
+  set Sset := Finset.univ.filter fun i => f (Function.update x₀ i (!(x₀ i))) ≠ f x₀ with hSset
+  set e := Sset.equivFin.symm
+  have h := nisan_szegedy.1 n d Sset.card f x₀ (fun j => {(e j).val}) P 0 le_rfl (by norm_num) hP
+    (fun i j hij => by
+      rw [Finset.disjoint_singleton]
+      intro heq; exact hij (e.injective (Subtype.ext heq)))
+    (fun j => by
+      have hmem : f (Function.update x₀ (e j).val (!(x₀ (e j).val))) ≠ f x₀ :=
+        (Finset.mem_filter.mp (e j).property).2
+      have hfun : (fun i => if i ∈ ({(e j).val} : Finset (Fin n)) then !(x₀ i) else x₀ i)
+          = Function.update x₀ (e j).val (!(x₀ (e j).val)) := by
+        funext i
+        by_cases hi : i = (e j).val
+        · subst hi; simp
+        · simp [hi, Function.update_of_ne hi]
+      rw [hfun]; exact hmem)
+    (fun x => by rw [hrep x]; simp)
+  simpa using h
+
 end NS
 
 #print axioms NS.nisan_szegedy
+#print axioms NS.sens_le_two_deg_sq
