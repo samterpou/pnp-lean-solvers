@@ -84,3 +84,13 @@ Check it with `lake env lean lean/Bernstein.lean` in any Mathlib project.
 - `NS.ehlich_zeller`: suppose `deg q ≤ d`, the values `q(0..B)` lie in `[-ε, 1+ε]`, and `|q(1)-q(0)| ≥ 1-2ε`.
   Then `(1-2ε)·B ≤ 4 d²`. This is the analytic core of Nisan–Szegedy `bs(f) ≤ C·deg(f)²`. Both statements have no `sorry`
   and use only the standard axioms.
+
+## lean/Markov.lean: Markov brothers' inequality with the exact constant, and the Nisan–Szegedy grid bound
+
+This is one self-contained file. It includes `NS.bernstein`, Schur's inequality `NS.schur`, Markov's inequality `NS.markov`
+(`|p'| ≤ n² M` on `[-1,1]`) and `NS.ehlich_zeller` (`(1-2ε)·B ≤ 2 d²`, the constant Nisan–Szegedy use).
+
+- `NS.schur` uses Lagrange interpolation at the roots of `T_n`. It relies on Mathlib's `Lagrange.eval_interpolate_not_at_node`,
+  `Chebyshev.roots_T_real`, `leadingCoeff_T`, `T_derivative_eq_U` and `abs_iterate_derivative_T_real_le`.
+- `lean/Schur.lean` contains Schur's inequality on its own.
+- Every statement has no `sorry` and uses only the standard axioms.
