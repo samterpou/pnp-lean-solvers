@@ -94,3 +94,22 @@ This is one self-contained file. It includes `NS.bernstein`, Schur's inequality 
   `Chebyshev.roots_T_real`, `leadingCoeff_T`, `T_derivative_eq_U` and `abs_iterate_derivative_T_real_le`.
 - `lean/Schur.lean` contains Schur's inequality on its own.
 - Every statement has no `sorry` and uses only the standard axioms.
+
+## lean/NisanSzegedy.lean: the full Nisan–Szegedy theorem, self-contained
+
+`NS.nisan_szegedy` proves two bounds:
+
+- `(1-2ε)·B ≤ 2 d²` for any `B` disjoint sensitive blocks of `f` and any real polynomial `P` of total degree `≤ d` that
+  ε-approximates `f` on `{0,1}^n`. At `ε = 0` this gives `bs(f) ≤ 2 deg(f)²`, and at `ε = 1/3` it gives `bs(f) ≤ 6 deg̃(f)²`.
+- `(1-2ε)·n ≤ 2 d²` for OR_n.
+
+The statement is exactly that of hub row 3d081dee573d. The chain is Bernstein, then Schur, then Markov (exact), then
+Ehlich–Zeller, then block symmetrization.
+
+`lean/Symm.lean` holds the symmetrization alone:
+
+- `SDeg`: functions of the form Σ α_V [V ⊆ T] with |V| ≤ e.
+- `SDeg.symmetrize`: the k-subset sums of such a function are `C(B,k)·Q(k)` with `deg Q ≤ e`.
+- `sdeg_eval`: evaluations of `P` at block flips have SDeg ≤ totalDegree.
+
+Everything uses standard axioms only.
