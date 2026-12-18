@@ -44,6 +44,10 @@ Every s = 63..122 on both openings gives **V = 75400·max Σ U E − (2750+7s)²
 Σ U E = 252, so V = 8,818,319. `stage2/cert_o{o}_s{s}.json` holds, for each s, the exact optimal weighting (the
 witness) and the exact duals.
 
+Files: `stage2_summary.csv` (exact max Σ U E, threshold, exact V per opening and s) and `stage2_certs.tar.gz`
+(120 certificate files). Smallest V = 8,818,319 at s = 63, on both openings. The smallest ratio
+max Σ U E / threshold is 1.866.
+
 `verify2.py` is independent too. For each witness it checks closedness of every weighted box, w ≥ 0, Σw = 12, every
 row floor and cell floor, and Σ E = s, all exactly. It then evaluates V exactly from the U table.
 
@@ -59,8 +63,8 @@ python lp.py 0 0 154 o0.jsonl  # opening 0, all representatives (parallelise by 
 python lp.py 1 0 298 o1.jsonl
 python repair.py 0 <dir> rep0.jsonl ; python repair.py 1 <dir> rep1.jsonl
 python verify.py o0_table.jsonl.gz [step]
-python lp2.py 0 table stage2_o0.jsonl ; python lp2.py 1 table stage2_o1.jsonl
-python verify2.py
+python lp2.py 0 table stage2_o0.jsonl ; python lp2.py 1 table stage2_o1.jsonl   # needs the merged table/ dir
+mkdir stage2; tar xzf stage2_certs.tar.gz -C stage2; python verify2.py          # checks all 120 witnesses
 ```
 Compute: about 45 minutes on 18 cores for the full table, plus about one hour per opening for stage 2 with explicit
 certificates.

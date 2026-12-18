@@ -7,7 +7,8 @@ exact rational arithmetic:
   * row masses m(i) >= 2 if z(i,25) else 3, cell masses c(x) >= 1 on the 580 allowed cells off column 25;
   * s = sum E(x) exactly (so the weighting is feasible at that excess);
   * V = 75400 * sum U(x) E(x) - (2750 + 7 s)^2 >= 0, printed exactly.
-Usage: python verify2.py      (needs base.py's model.npz/orbits.json only for the box index -> row set map)
+Usage: python base.py; mkdir stage2; tar xzf stage2_certs.tar.gz -C stage2; python verify2.py
+(base.py's model.npz gives the box index -> row set map; the tables are read from o0/o1_table.jsonl.gz)
 """
 import json
 from fractions import Fraction as Fr
@@ -35,7 +36,9 @@ assert orb['cells'] == [list(c) for c in CELLS]
 for o in (0, 1):
     OP = orb['openings'][o]; Om = sum(1 << i for i in OPEN[o]); Oc = set((i, j) for i in OPEN[o] for j in C(Om))
     U = {}
-    for line in open('table/o%d_table.jsonl' % o):
+    import gzip, os
+    src = open('table/o%d_table.jsonl' % o) if os.path.exists('table/o%d_table.jsonl' % o) else gzip.open('o%d_table.jsonl.gz' % o, 'rt')
+    for line in src:
         r = json.loads(line); U[(r['x0'], r['s'])] = r['U']
     for s in range(63, 123):
         try:
