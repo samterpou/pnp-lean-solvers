@@ -459,3 +459,5 @@ theorem spalek_or (n : ℕ) (hn : 4 ≤ n) (p : ℝ[X]) (hp : p.natDegree ≤ Na
   nlinarith
 
 end SpalekOR
+
+#print axioms SpalekOR.spalek_or
