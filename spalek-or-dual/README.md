@@ -27,3 +27,18 @@ The two agree exactly on every layer. `results.json` has the exact rational mass
 | signs of Q = (−1)^t P | + at 0, − at 1, + at 2; then − at 4, + at 9, − at 16, … alternating (Q(k²) = (−1)^{k+1} for k ≥ 2) |
 
 `results.json` also lists the tail sums μ(≥ t) for each support layer t.
+
+## Lean formalization (lean/SpalekOR.lean)
+`SpalekOR.spalek_or` proves that for every n ≥ 4, no real polynomial of degree ≤ ⌊√n⌋ approximates OR_n (±1 form)
+on the weights 0..n to within less than **2/25**. This slightly improves the paper's 2/27.
+
+The proof is about 450 lines with no `sorry`. It uses only the standard axioms (propext, Classical.choice, Quot.sound).
+
+The route differs from the paper in three ways:
+- **Normalization:** P(x) = ∏(1 − x/i), so P(0) = 1 with no factorial constants.
+- **n-free layer weights:** C(n,t)|P(t)| = 1/∏_{s∈S∖{t}}|1 − t/s|.
+- **Lemma 4 from Mathlib:** it reduces to Mathlib's `Nat.choose_le_middle`, and all the sums telescope. No π or infinite series appears.
+
+`check_bound.py` checks the identity and the bound numerically. The identity is checked against the direct product for n ≤ 120. The bound is checked for n ≤ 3000, where the true maximum of Σ|ψ| is 12.18.
+
+Compile with `lake env lean lean/SpalekOR.lean` against Mathlib (about 1 min).
