@@ -52,6 +52,10 @@ class Problem:
                 I.append(k); J.append(nC + i)
             for j in cs_: I.append(k); J.append(nC + 25 + j)
         self.K = sp.csr_matrix((np.ones(len(I)), (I, J)), shape=(self.nb, nC + 55))
+        if 'area_budget' in spec:   # total area of the SLOT boxes <= A: extra dual variable lam >= 0, column -area(B), need -A
+            area = np.array([len(r) * len(c) for r, c in self.BOX], float)
+            self.K = sp.hstack([self.K, sp.csr_matrix(-area.reshape(-1, 1))]).tocsr()
+            self.need = np.append(self.need.astype(float), -float(spec['area_budget']))
         self.slots = []
         for s in spec['slots']:
             fam = np.array([k for k, B in enumerate(self.BOX)
@@ -62,12 +66,12 @@ class Problem:
         """min sum mult*t_b s.t. need.Y = 1, t_b >= s(B) for B in block b, Y >= 0 (row generation). Returns (value, Y)."""
         K, need = self.K, self.need; nY = K.shape[1]; INF = highspy.kHighsInf; nbk = len(blocks)
         h = highspy.Highs(); h.setOptionValue('output_flag', False)
-        for v in range(nY): h.addVar(0, INF)
+        for v in range(nY): h.addVar(0, INF if not (v == nY - 1 and need[-1] < 0) else 0.05)   # cap lam (check it is not at the cap)
         for t in range(nbk): h.addVar(-INF, INF)
         cost = np.zeros(nY + nbk); cost[nY:] = [m for _, m in blocks]
         h.changeColsCost(len(cost), np.arange(len(cost), dtype=np.int32), cost)
-        nz = np.where(need > 0)[0]; h.addRow(1, 1, len(nz), nz.astype(np.int32), need[nz])
-        Yv = need / need.sum(); added = [set() for _ in blocks]; first = True
+        nz = np.where(need != 0)[0]; h.addRow(1, 1, len(nz), nz.astype(np.int32), need[nz])
+        Yv = np.maximum(need, 0) / np.maximum(need, 0).sum(); added = [set() for _ in blocks]; first = True
         while True:
             new = 0; sc = K @ Yv
             for t, (idx, m) in enumerate(blocks):
@@ -80,9 +84,11 @@ class Problem:
                     h.addRow(-INF, 0, len(r.indices) + 1, np.append(r.indices, nY + t).astype(np.int32), np.append(r.data, -1.0))
             if new == 0: break
             first = False; h.run(); Yv = np.array(h.getSolution().col_value[:nY])
+        self.status = h.modelStatusToString(h.getModelStatus())
         return h.getInfo().objective_function_value, Yv
     def integer(self, Yv):
         Y = np.maximum(0, np.floor(Yv * SCALE)).astype(np.int64)
+        if self.need[-1] < 0: Y[-1] = int(np.ceil(Yv[-1] * SCALE))   # round lam UP: only lowers every score and need.Y consistently
         return Y, self.K.astype(np.int64) @ Y, int((self.need.astype(np.int64) * Y).sum())
 def main():
     mode, spec = sys.argv[1], json.load(open(sys.argv[2])); P = Problem(spec)
@@ -91,7 +97,7 @@ def main():
     if mode == 'lp':
         v, Yv = P.dual([(f, m) for _, f, m in P.slots]); Y, sc, lhs = P.integer(Yv)
         bound = sum(m * int(sc[f].max()) for _, f, m in P.slots)
-        print('LP bound', round(v, 6), 'integer lhs', lhs, 'rhs', bound, 'CERTIFIED: NO SOLUTION' if lhs > bound else 'no certificate (bound >= 1)')
+        print('status', getattr(P, 'status', '?'), 'lam', float(Yv[-1]) if 'area_budget' in spec else None); print('LP bound', round(v, 6), 'integer lhs', lhs, 'rhs', bound, 'CERTIFIED: NO SOLUTION' if lhs > bound else 'no certificate (bound >= 1)')
         if lhs > bound: json.dump({'mode': 'lp', 'Y': Y.tolist(), 'thr': lhs - bound}, open(out, 'w'))
     elif mode == 'cover1':
         t = int(sys.argv[3]); name, fam, mult = P.slots[t]; assert mult == 1
