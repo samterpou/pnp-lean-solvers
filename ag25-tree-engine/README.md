@@ -23,4 +23,6 @@ The plain LP bound (9.18 boxes) cannot exclude ten, and whole-model MIP/CP-SAT r
 
 Adapting to a sibling case: change the fixed boxes and marks in `case.py`. Before starting, probe which two slots to branch on
 (pair count × LP weakness). That choice matters more than any of the engine tuning in EXPERIMENTS.md.
-The c841 certificate data will follow in `ag25-c841-tree/` when the run completes.
+**Superseded for the c841 run: see `ag25-c841-tree/`.** The code here is the 2026-12-20 midday snapshot, before
+the dominance preprocessing, the GPU worker and checker v5. The run that actually closed og-c841bc0b6125, the
+checker that verified it and the certificates are in `ag25-c841-tree/`, with the full thirteen-round log.
